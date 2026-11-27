@@ -166,6 +166,16 @@ def test_the_profile_css_keeps_its_accessibility_rules():
     assert "@media (prefers-reduced-motion: no-preference)" in code[:anim]
 
 
+def test_both_profile_heroes_orbit_capabilities_and_fall_back_to_skills():
+    rule = "s.capabilities && s.capabilities.length ? s.capabilities : "
+    for script, css_name, prefix in (("profile.js", "profile.css", "pf"), ("private-hero.js", "private.css", "ph")):
+        js = (ROOT / "assets" / "profile" / script).read_text(encoding="utf-8")
+        assert rule in js and "s.skills" in js and prefix + "-orbit" in js, script
+        css = (ROOT / "assets" / "profile" / css_name).read_text(encoding="utf-8")
+        anim = css.index("animation: " + prefix + "-orbit-turn")
+        assert "@media (prefers-reduced-motion: no-preference)" in css[:anim], css_name
+
+
 def test_profile_scripts_never_turn_server_text_into_markup():
     for name in ("common.js", "profile.js", "manage.js"):
         js = (ROOT / "assets" / "profile" / name).read_text(encoding="utf-8")

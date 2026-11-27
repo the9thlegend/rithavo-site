@@ -38,6 +38,26 @@
     var img = el("img", { "class": "ph-photo", src: base + "-800.webp", srcset: base + "-480.webp 480w, " + base + "-800.webp 800w", sizes: "(max-width: 860px) 80vw, 420px", alt: name ? "Portrait of " + name : "Your portrait", width: "800", height: "1200", decoding: "async", fetchpriority: "high" });
     return el("div", { "class": "ph-stage" }, [el("div", { "class": "ph-blob", "aria-hidden": "true" }), el("div", { "class": "ph-ring", "aria-hidden": "true" }), img].concat(chips || []));
   }
+  // up to four capabilities, balloons on a turning 3D ring around the portrait; returns [] or [ring] for concat
+  function orbit(names) {
+    if (!names.length) { return []; }
+    var kids = names.map(function (name, i) {
+      var chip = el("div", { "class": "ph-chip" }, [svg(CHIP_ICONS[i % CHIP_ICONS.length]), el("span", { text: name })]);
+      chip.style.setProperty("--a", Math.round(i * 360 / names.length) + "deg");
+      return chip;
+    });
+    return [el("div", { "class": "ph-orbit" }, [el("span", { "class": "ph-orbit__track", "aria-hidden": "true" })].concat(kids))];
+  }
+  // the ring is sized from the stage width in pixels, and leans toward the pointer
+  function fitOrbit(node) {
+    var stage = node.querySelector(".ph-stage");
+    if (!stage) { return; }
+    var set = function () { stage.style.setProperty("--W", Math.round(stage.getBoundingClientRect().width) + "px"); };
+    set();
+    if (window.ResizeObserver) { new ResizeObserver(set).observe(stage); }
+    node.addEventListener("pointermove", function (ev) { var r = node.getBoundingClientRect(); stage.style.setProperty("--px", (((ev.clientX - r.left) / r.width) - 0.5).toFixed(3)); });
+    node.addEventListener("pointerleave", function () { stage.style.setProperty("--px", "0"); });
+  }
   function getJson(url) {
     return fetch(url, { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } }).then(function (r) { return r.status === 200 ? r.json() : null; });
   }
@@ -84,7 +104,7 @@
   function hero(d, slug, hasPhoto, alpha, portrait) {
     var s = d.sections || {};
     var names = (s.capabilities && s.capabilities.length ? s.capabilities : (s.skills || [])).slice(0, 4);
-    var chips = names.map(function (n, i) { return el("div", { "class": "ph-chip ph-chip--" + (i + 1) }, [svg(CHIP_ICONS[i % 4]), el("span", { text: n })]); });
+    var chips = orbit(names);
     var stage;
     if (portrait) {
       stage = portraitStage(portrait, d.name, chips);
@@ -123,5 +143,6 @@
     if (skeleton && skeleton.parentNode) { skeleton.parentNode.replaceChild(node, skeleton); skeleton = null; }
     else { main.insertBefore(node, main.querySelector("p.label") || main.firstChild); }
     document.documentElement.classList.add("ph-on");
+    fitOrbit(node);
   }
 })();

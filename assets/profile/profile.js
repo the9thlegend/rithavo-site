@@ -160,7 +160,8 @@
     var order = (d.section_order || []).filter(function (k) { return present(s, k); });
 
     // hero
-    var chips = orbit(s.capabilities);
+    // the member's chosen capabilities, or their first skills when none are chosen (the same rule as the private hero)
+    var chips = orbit(s.capabilities && s.capabilities.length ? s.capabilities : s.skills);
     var stage;
     var alpha = state.photo && state.photo.alpha;
     if (state.photo) {
