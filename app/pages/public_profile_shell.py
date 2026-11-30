@@ -27,7 +27,7 @@ _HEAD = """<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/profile/bearing-tokens.css">
 <link rel="stylesheet" href="/assets/profile/profile.css?v=@@V@@">
-<link rel="stylesheet" href="/pwa.css">
+<link rel="stylesheet" href="/pwa.css">@@STYLES@@
 </head>
 <body class="pf">
 <a class="pf-skip" href="#pf-main">@@SKIP@@</a>
@@ -53,7 +53,7 @@ _HEAD = """<!DOCTYPE html>
 <div class="pf-bar" id="pf-bar" role="region" aria-label="Profile actions"></div>
 <div class="pf-toast" id="pf-toast" role="status" aria-live="polite"></div>
 <script src="/assets/profile/common.js?v=@@V@@" defer></script>
-<script src="/assets/profile/@@SCRIPT@@?v=@@V@@" defer></script>
+@@LIBS@@<script src="/assets/profile/@@SCRIPT@@?v=@@V@@" defer></script>
 <script src="/pwa.js?v=20261106" defer></script>
 </body>
 </html>
@@ -76,14 +76,19 @@ _LOCKUP = r"""<a class="wordmark" href="/"><svg class="mark" viewBox="0 0 24 24"
 
 # Bump when profile.css / common.js / profile.js / manage.js change: the files are cached by browsers and the
 # service worker, so the URL has to change for visitors to get the new copy.
-ASSET_VERSION = "20261130a"
+ASSET_VERSION = "20261201a"
 
 
-def _page(title: str, skip: str, script: str) -> str:
-    return (_HEAD.replace("@@TITLE@@", title).replace("@@SKIP@@", skip).replace("@@SCRIPT@@", script)
+_SHOWCASE_CSS = '\n<link rel="stylesheet" href="/assets/profile/showcase.css?v=@@V@@">'
+_SHOWCASE_JS = '<script src="/assets/profile/showcase.js?v=@@V@@" defer></script>\n'
+
+
+def _page(title: str, skip: str, script: str, showcase: bool = False) -> str:
+    return (_HEAD.replace("@@STYLES@@", _SHOWCASE_CSS if showcase else "").replace("@@LIBS@@", _SHOWCASE_JS if showcase else "")
+            .replace("@@TITLE@@", title).replace("@@SKIP@@", skip).replace("@@SCRIPT@@", script)
             .replace("@@V@@", ASSET_VERSION)
             .replace("@@DEFS@@", _DEFS).replace("@@LOCKUP@@", _LOCKUP))
 
 
-HTML = _page("Rithavo profile", "Skip to profile", "profile.js")
+HTML = _page("Rithavo profile", "Skip to profile", "profile.js", showcase=True)
 MANAGE_HTML = _page("Public profile", "Skip to settings", "manage.js")

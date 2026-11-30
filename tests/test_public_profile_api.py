@@ -36,6 +36,7 @@ MANAGEMENT_ROUTES = [
     ("GET", "/my-profile-content"),
     ("POST", "/my-profile-content"),
     ("POST", "/my-experience"),
+    ("POST", "/my-profile-extras"),
 ]
 
 
@@ -330,6 +331,13 @@ def test_writes_are_rate_limited_per_viewer(env):
     for _ in range(30):
         assert env.client.post(f"/public-profile/{SLUG}/follow").status_code == 200
     assert env.client.post(f"/public-profile/{SLUG}/follow").status_code == 429
+
+
+def test_saving_ones_own_profile_has_its_own_larger_limit(env):
+    for _ in range(90):
+        assert env.client.post("/my-profile-extras", json={"subtitle": "x"}).status_code == 200
+    assert env.client.post("/my-profile-extras", json={"subtitle": "x"}).status_code == 429
+    assert env.client.post(f"/public-profile/{SLUG}/follow").status_code == 200  # the two limits are separate
 
 
 # ---- secrets and caching -------------------------------------------------------------------------------------------

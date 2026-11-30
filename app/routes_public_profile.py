@@ -91,10 +91,12 @@ class _Limiter:
 reads = _Limiter(limit=120, window_seconds=60)
 misses = _Limiter(limit=20, window_seconds=300)   # slug probing: counts only unknown or hidden profiles
 writes = _Limiter(limit=30, window_seconds=60)
+# filling in one's own profile is many small saves (every switch and every part), none of which touches another member
+owner_writes = _Limiter(limit=90, window_seconds=60)
 
 
 def reset_limiters() -> None:
-    for limiter in (reads, misses, writes):
+    for limiter in (reads, misses, writes, owner_writes):
         limiter.reset()
 
 
@@ -313,7 +315,7 @@ async def share_public_profile(request: Request, slug: str):
 # ---- owner management APIs ----------------------------------------------------------------------------------------------
 
 def _manage(viewer: int, method: str, path: str, body=None):
-    limiter = writes if method == "POST" else reads
+    limiter = owner_writes if method == "POST" else reads
     if limiter.blocked(viewer):
         return _too_many()
     limiter.hit(viewer)
@@ -351,6 +353,15 @@ async def update_my_profile_content(request: Request):
         return early
     payload, bad = await _read_object(request, required=True, limit=MAX_CONTENT_BYTES)
     return bad or _manage(viewer, "POST", "/internal/api/me/content", payload)
+
+
+@router.post("/my-profile-extras")
+async def update_my_profile_extras(request: Request):
+    viewer, early = _management_gate(request)
+    if early:
+        return early
+    payload, bad = await _read_object(request, required=True, limit=MAX_CONTENT_BYTES)
+    return bad or _manage(viewer, "POST", "/internal/api/me/extras", payload)
 
 
 @router.post("/my-experience")

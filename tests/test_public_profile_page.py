@@ -166,18 +166,32 @@ def test_the_profile_css_keeps_its_accessibility_rules():
     assert "@media (prefers-reduced-motion: no-preference)" in code[:anim]
 
 
-def test_both_profile_heroes_orbit_capabilities_and_fall_back_to_skills():
-    rule = "s.capabilities && s.capabilities.length ? s.capabilities : "
-    for script, css_name, prefix in (("profile.js", "profile.css", "pf"), ("my-profile.js", "private.css", "ph")):
+def test_one_drawing_serves_my_profile_and_the_shared_page():
+    page = (ROOT / "assets" / "profile" / "showcase.js").read_text(encoding="utf-8")
+    for script in ("profile.js", "my-profile.js"):
         js = (ROOT / "assets" / "profile" / script).read_text(encoding="utf-8")
-        assert rule in js and "s.skills" in js and prefix + "-orbit" in js, script
-        css = (ROOT / "assets" / "profile" / css_name).read_text(encoding="utf-8")
-        anim = css.index("animation: " + prefix + "-orbit-turn")
-        assert "@media (prefers-reduced-motion: no-preference)" in css[:anim], css_name
+        assert "PFShow" in js and ".build(root, " in js, script
+    assert "showcase.js" in SHELL_HTML and "showcase.css" in SHELL_HTML and "showcase" not in MANAGE_HTML
+    mine = (ROOT / "profile" / "index.html").read_text(encoding="utf-8")
+    assert mine.index("showcase.js") < mine.index("my-profile.js") and "showcase.css" in mine
+    # the highlighted skills circle the photo, three at most, and only turn when motion is allowed
+    assert "chosen.slice(0, 3)" in page
+    css = (ROOT / "assets" / "profile" / "showcase.css").read_text(encoding="utf-8")
+    anim = css.index("animation: sc-orbit-turn")
+    assert "@media (prefers-reduced-motion: no-preference)" in css[:anim] and "prefers-reduced-motion: reduce" in css
+
+
+def test_the_profile_drawing_is_scoped_and_only_opens_https_links_safely():
+    css = (ROOT / "assets" / "profile" / "showcase.css").read_text(encoding="utf-8")
+    selectors = [line.split("{")[0].strip() for line in css.splitlines() if "{" in line and not line.startswith((" ", "/*", "@"))]
+    assert selectors and all(sel.startswith((".sc", ":root")) for sel in selectors), selectors
+    js = (ROOT / "assets" / "profile" / "showcase.js").read_text(encoding="utf-8")
+    assert 'url.indexOf("https://") === 0' in js and 'rel: "noopener noreferrer nofollow"' in js
+    assert js.count("outside(") >= 3 and "href: l.url" not in js
 
 
 def test_profile_scripts_never_turn_server_text_into_markup():
-    for name in ("common.js", "profile.js", "manage.js", "my-profile.js", "editor.js"):
+    for name in ("common.js", "profile.js", "manage.js", "my-profile.js", "editor.js", "showcase.js"):
         js = (ROOT / "assets" / "profile" / name).read_text(encoding="utf-8")
         banned_here = ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "setAttribute(\"style\""]
         if name != "my-profile.js":  # it remembers the member's own profile address so repeat visits start faster
@@ -185,7 +199,8 @@ def test_profile_scripts_never_turn_server_text_into_markup():
         for banned in banned_here:
             assert banned not in js, f"{name}: {banned}"
         # the SVG namespace identifier is not a network address; nothing else may look like one
-        assert "http://" not in js.replace("http://www.w3.org/2000/svg", "") and "https://" not in js, name
+        rest = js.replace("http://www.w3.org/2000/svg", "").replace('"https://', "")  # the scheme checked or added, never a host
+        assert "http://" not in rest and "https://" not in rest, name
 
 
 def test_the_profile_pages_use_the_same_logo_and_the_dark_default():
@@ -294,10 +309,12 @@ def test_the_two_signed_in_profile_screens_load_their_scripts_and_require_a_sess
 def test_every_part_of_the_profile_has_its_own_switch_on_the_edit_screen():
     editor = (ROOT / "assets" / "profile" / "editor.js").read_text(encoding="utf-8")
     mine = (ROOT / "assets" / "profile" / "my-profile.js").read_text(encoding="utf-8")
-    for part in ("location", "years", "current_role", "experience", "education", "skills", "industries", "capabilities",
-                 "career_direction", "professional_intent"):
-        assert f'{{ key: "{part}", show: true' in editor, part
-        assert f'["{part}", ' in mine, part
+    for store, key in (("card", "location"), ("card", "professional_intent"), ("card", "years"), ("card", "industries"),
+                       ("extras", "projects_count"), ("extras", "about"), ("extras", "hobbies"), ("card", "skills"),
+                       ("card", "experience"), ("card", "education"), ("extras", "projects"), ("extras", "collaborate"),
+                       ("extras", "contact")):
+        assert f'show: ["{store}", "{key}"]' in editor, key
+        assert f'["{key}", ' in mine, key
 
 
 def test_private_profile_restyle_is_scoped():

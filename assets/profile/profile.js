@@ -151,122 +151,13 @@
     if (fitRO) { fitRO.disconnect(); }
     if ("ResizeObserver" in window) { fitRO = new ResizeObserver(set); fitRO.observe(stage); }
   }
-  var COLLAB_ICONS = ["layers", "chart", "users", "target"];
-  function present(sections, key) { var v = sections[key]; return Array.isArray(v) ? v.length > 0 : !!v; }
-
+  /* a person's page is drawn by showcase.js, the same drawing "My Profile" uses */
   function build() {
-    var d = state.data, s = d.sections || {}, rel = d.relationship || {};
-    var nodes = [];
-    var order = (d.section_order || []).filter(function (k) { return present(s, k); });
-
-    // hero
-    // the member's chosen capabilities, or their first skills when none are chosen (the same rule as the private hero)
-    var chips = orbit(s.capabilities && s.capabilities.length ? s.capabilities : s.skills);
-    var stage;
-    var alpha = state.photo && state.photo.alpha;
-    if (state.photo) {
-      var img = el("img", { class: "pf-photo", src: state.photo.url, alt: "Photograph of " + (d.name || "this member") });
-      if (alpha) { stage = el("div", { class: "pf-stage" }, [el("div", { class: "pf-blob", "aria-hidden": "true" }), el("div", { class: "pf-ring", "aria-hidden": "true" }), img].concat(chips)); }
-      else {
-        stage = el("div", { class: "pf-stage pf-stage--framed" }, [el("div", { class: "pf-blob", "aria-hidden": "true" }), el("div", { class: "pf-frame" }, [img])].concat(chips));
-        var focus = d.photo && d.photo.focus;
-        if (focus) { stage.style.setProperty("--pf-fx", focus.x + "%"); stage.style.setProperty("--pf-fy", focus.y + "%"); }
-      }
-    } else {
-      stage = el("div", { class: "pf-stage pf-stage--initial" }, [el("div", { class: "pf-initial", "aria-hidden": "true", text: (d.name || "R").trim().charAt(0).toUpperCase() })].concat(chips));
-    }
-
-    var headline = d.headline || s.current_role || "";
-    var meta = [];
-    if (s.location) { meta.push(el("span", {}, [svg("pin"), s.location])); }
-    if ((s.professional_intent || []).length) { meta.push(el("span", {}, [el("i", { class: "pf-dot", "aria-hidden": "true" }), "Open to " + s.professional_intent.join(", ")])); }
-    var badges = [];
-    if (d.trust && d.trust.label && d.trust.label !== "Unverified") { badges.push(el("span", { class: "pf-badge" }, [svg("check"), d.trust.label])); }
-    if (d.is_verified_mentor) { badges.push(el("span", { class: "pf-badge" }, [svg("check"), "Mentor"])); }
-
-    var actions = el("div", { class: "pf-actions", id: "pf-actions", "data-action-surface": "" });
-    var hero = el("section", { class: "pf-hero", id: "pf-overview", "aria-labelledby": "pf-name" }, [
-      el("div", { class: "pf-hero__copy" }, [
-        el("p", { class: "pf-eyebrow", text: "Hello, I'm" }),
-        el("h1", { class: "pf-name", id: "pf-name", text: d.name || "Rithavo member" }),
-        headline ? el("p", { class: "pf-headline pf-gradtext", text: headline }) : null,
-        badges.length ? el("div", { class: "pf-badges" }, badges) : null,
-        actions,
-        meta.length ? el("div", { class: "pf-meta" }, meta) : null,
-        rel.is_self ? el("div", { class: "pf-owner-note" }, [
-          el("span", { text: d.visible_to_members ? "This is how signed-in members see your profile." : "Only you can see this profile right now." }),
-          el("a", { class: "pf-btn pf-btn--ghost pf-btn--sm", href: "/profile/manage/", text: "Edit profile" })]) : null,
-        cardShareControl(rel), sharePanel()
-      ]),
-      el("div", { class: "pf-hero__portrait" }, [stage])
-    ]);
-    nodes.push(hero);
-
-    // fact tiles, in the owner's order
-    var tileDefs = { current_role: ["briefcase", "Current role", function () { return s.current_role; }],
-      industries: ["layers", "Industries", function () { return (s.industries || []).join(", "); }],
-      career_direction: ["compass", "Career direction", function () { return s.career_direction; }] };
-    var tiles = [];
-    if (s.years_of_experience) { tiles.push(el("div", { class: "pf-tile" }, [el("span", { class: "pf-tile__icon" }, [svg("target")]), el("div", {}, [el("p", { class: "pf-tile__label", text: "Years of experience" }), el("p", { class: "pf-tile__value", text: s.years_of_experience })])])); }
-    order.forEach(function (k) {
-      var def = tileDefs[k];
-      if (!def) { return; }
-      tiles.push(el("div", { class: "pf-tile" }, [el("span", { class: "pf-tile__icon" }, [svg(def[0])]), el("div", {}, [el("p", { class: "pf-tile__label", text: def[1] }), el("p", { class: "pf-tile__value", text: def[2]() })])]));
-    });
-    if (tiles.length) { nodes.push(el("section", { class: "pf-facts", "aria-label": "Highlights" }, tiles)); }
-
-    // sections
-    var secs = [], links = [["pf-overview", "Overview"]];
-    order.forEach(function (k) {
-      if (k === "capabilities") {
-        secs.push(el("section", { class: "pf-section", id: "pf-expertise", "aria-labelledby": "pf-h-exp" }, [
-          head("pf-h-exp", "About my work", "What I work on", "The areas I work in."),
-          el("ul", { class: "pf-pills" }, s.capabilities.map(function (c, i) { return el("li", { class: "pf-pill" }, [svg(PF.CHIP_ICONS[i % 4]), c]); }))]));
-        links.push(["pf-expertise", "Expertise"]);
-      } else if (k === "professional_intent") {
-        secs.push(el("section", { class: "pf-section", id: "pf-open", "aria-labelledby": "pf-h-open" }, [
-          head("pf-h-open", "Services and collaboration", "How I can collaborate", "Open to meaningful projects, advisory and collaboration opportunities."),
-          el("ul", { class: "pf-collab" }, s.professional_intent.map(function (c, i) { return el("li", { class: "pf-collab__card" }, [el("span", { class: "pf-collab__icon" }, [svg(COLLAB_ICONS[i % 4])]), el("span", { class: "pf-collab__name", text: c })]); }))]));
-        links.push(["pf-open", "Collaborate"]);
-      }
-    });
-    // the owner's own experience, education and skills (shown after the ordered sections; same visibility switches)
-    var duo = [];
-    if ((s.experience || []).length) {
-      duo.push(el("section", { class: "pf-section", id: "pf-experience", "aria-labelledby": "pf-h-xp" }, [
-        head("pf-h-xp", "Experience", "My professional journey"),
-        el("ol", { class: "pf-timeline" }, s.experience.map(function (x) {
-          var who = [x.company, x.location].filter(Boolean).join(" • ");
-          return el("li", { class: "pf-timeline__item" }, [
-            el("h3", { class: "pf-timeline__title", text: x.title }),
-            who ? el("p", { class: "pf-timeline__who", text: who }) : null,
-            x.period ? el("p", { class: "pf-timeline__period", text: x.period }) : null,
-            (x.highlights || []).length ? el("ul", { class: "pf-timeline__points" }, x.highlights.map(function (h) { return el("li", { text: h }); })) : null]);
-        }))]));
-      links.push(["pf-experience", "Experience"]);
-    }
-    if ((s.education || []).length) {
-      duo.push(el("section", { class: "pf-section", id: "pf-education", "aria-labelledby": "pf-h-ed" }, [
-        head("pf-h-ed", "Education and certifications", "Learning and credentials"),
-        el("ul", { class: "pf-edu" }, s.education.map(function (e) { return el("li", { class: "pf-card pf-edu__item" }, [svg("check"), el("span", { text: e })]); }))]));
-      links.push(["pf-education", "Education"]);
-    }
-    if (duo.length) { secs.push(el("div", { class: "pf-duo" + (duo.length === 1 ? " pf-duo--one" : "") }, duo)); }
-    if ((s.skills || []).length) {
-      secs.push(el("section", { class: "pf-section", id: "pf-skills", "aria-labelledby": "pf-h-sk" }, [
-        head("pf-h-sk", "Toolkit", "Skills", "Tools and methods I use."),
-        el("ul", { class: "pf-pills pf-pills--sm" }, s.skills.map(function (k) { return el("li", { class: "pf-pill" }, [k]); }))]));
-      links.push(["pf-skills", "Skills"]);
-    }
-    if (secs.length) { nodes.push(el("div", { class: "pf-sections" }, secs)); }
-
-    // closing band
-    var cta = el("section", { class: "pf-cta", "aria-label": "Follow", "data-action-surface": "" }, [
-      el("div", {}, [el("h2", { text: rel.is_self ? "Your profile, as members see it" : "Let's stay in touch" }),
-        el("p", { text: rel.is_self ? "Only signed-in Rithavo members can open this page, and only while your profile is visible." : "Follow " + firstName(d.name) + " to keep up with their profile. Only signed-in Rithavo members can see it." })]),
-      el("div", { class: "pf-cta__side" }, [el("div", { class: "pf-actions", id: "pf-cta-actions" }), linkButton()])]);
-    nodes.push(cta);
-    return { nodes: nodes, links: links };
+    var d = state.data, rel = d.relationship || {};
+    var note = rel.is_self ? el("div", { class: "pf-owner-note" }, [
+      el("span", { text: d.visible_to_members ? "This is how signed-in members see your profile." : "Only you can see this profile right now." }),
+      el("a", { class: "pf-btn pf-btn--ghost pf-btn--sm", href: "/profile/manage/", text: "Edit profile" })]) : null;
+    return window.PFShow.build(root, d, { photo: state.photo, share: copyLink, notes: [note, cardShareControl(rel), sharePanel()] });
   }
 
   /* ---------- business composition (release R2): the same components, existing business fields only ---------- */
@@ -338,11 +229,12 @@
     var d = state.data; if (!d) { return; }
     var rel = d.relationship || {};
     var targets = [["pf-actions", false, "pf-btn--ghost"], ["pf-cta-actions", false, "pf-btn--ghost"]];
+    var person = d.kind !== "business"; // the person page has its own Share buttons; the slots take only Follow
     targets.forEach(function (t) {
       var host = document.getElementById(t[0]); if (!host) { return; }
       PF.clear(host);
       relationButtons(rel, { sm: false }).forEach(function (b) { host.appendChild(b); });
-      host.appendChild(shareButton("Share profile", false));
+      if (!person) { host.appendChild(shareButton("Share profile", false)); }
     });
     // header and bar
     var navFollow = document.getElementById("pf-nav-actions"); if (navFollow) { PF.clear(navFollow); relationButtons(rel, { sm: true }).forEach(function (b) { navFollow.appendChild(b); }); navFollow.insertBefore(shareButton("Share", true), navFollow.firstChild); }
@@ -351,7 +243,9 @@
 
   function renderAll() {
     var d = state.data;
-    var built = d.kind === "business" ? buildBusiness() : build();
+    var person = d.kind !== "business";
+    root.classList.toggle("sc", person);
+    var built = person ? build() : buildBusiness();
     PF.clear(root);
     built.nodes.forEach(function (n) { root.appendChild(n); });
     var links = document.getElementById("pf-links"), menu = document.getElementById("pf-menu-links");
@@ -367,8 +261,7 @@
     PF.watchActionBar();
     spy();
     footer(built.links);
-    fitOrbit();
-    motion();
+    if (person) { window.PFShow.animate(root); } else { fitOrbit(); motion(); }
   }
 
   /* the footer: this page's own links and the year, drawn once */

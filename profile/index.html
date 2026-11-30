@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/styles.css?v=20261106">
 <link rel="stylesheet" href="/app-shell.css">
-<link rel="stylesheet" href="/assets/profile/private.css?v=20261130a">
+<link rel="stylesheet" href="/assets/profile/private.css?v=20261201a">
+<link rel="stylesheet" href="/assets/profile/showcase.css?v=20261201a">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121116" media="(prefers-color-scheme: dark)">
@@ -27,9 +28,9 @@
 <script src="/assets/ritanya/ritanya.js?v=20261106" defer></script>
 <div class="app-topbar" id="app-topbar"></div>
 
-<div class="app-main">
+<div class="app-main ph-wide">
   <div class="pf-theme" role="group" aria-label="Theme"><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button><button type="button" data-theme-choice="system" aria-pressed="false">System</button></div>
-  <div id="my-profile" aria-busy="true"><noscript><p>This page needs JavaScript to show your profile.</p></noscript></div>
+  <div id="my-profile" class="sc" aria-busy="true"><noscript><p>This page needs JavaScript to show your profile.</p></noscript></div>
 </div>
 
 <script src="/app-shell.js?v=20261130a"></script>
@@ -40,7 +41,8 @@
   RithavoApp.renderTopbar("profile", me.email, me.is_super_admin);
 })();
 </script>
-<script src="/assets/profile/my-profile.js?v=20261130a" defer></script>
+<script src="/assets/profile/showcase.js?v=20261201a" defer></script>
+<script src="/assets/profile/my-profile.js?v=20261201a" defer></script>
 <script src="/pwa.js?v=20261106" defer></script>
 </body>
 </html>

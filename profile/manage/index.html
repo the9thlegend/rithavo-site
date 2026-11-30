@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/styles.css?v=20261106">
 <link rel="stylesheet" href="/app-shell.css">
-<link rel="stylesheet" href="/assets/profile/private.css?v=20261130a">
+<link rel="stylesheet" href="/assets/profile/private.css?v=20261201a">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121116" media="(prefers-color-scheme: dark)">
@@ -32,10 +32,11 @@
     <div>
       <p class="label">My Profile</p>
       <h1 class="h2">Edit profile</h1>
-      <p>Switch each part on or off, or open it to change what it says. Switches save at once.</p>
+      <p>Fill each part to complete your profile. Switches save at once.</p>
     </div>
     <a class="btn btn-primary" href="/profile/">View my profile</a>
   </div>
+  <div id="ed-progress"></div>
   <div id="profile-editor" class="ed-stack" aria-busy="true"><p role="status">Loading your profile…</p><noscript><p>This page needs JavaScript.</p></noscript></div>
   <div class="ed-toast" id="ed-toast" role="status" aria-live="polite"></div>
 </div>
@@ -48,7 +49,7 @@
   RithavoApp.renderTopbar("profile", me.email, me.is_super_admin);
 })();
 </script>
-<script src="/assets/profile/editor.js?v=20261130a" defer></script>
+<script src="/assets/profile/editor.js?v=20261201a" defer></script>
 <script src="/pwa.js?v=20261106" defer></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
 .pf-private-root .app-topbar a, .pf-private-root .app-topbar button { color: var(--pf-text-soft); }
 .pf-private-root .app-topbar a[aria-current="page"], .pf-private-root .app-topbar a:hover { color: var(--pf-text); }
 .pf-private-root .app-main { max-width: 980px; padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 40px) 120px; color: var(--pf-text); }
-.pf-private-root .app-main p { color: var(--pf-text-soft); }
+.pf-private-root .app-main > p, .pf-private-root #profile-editor p, .pf-private-root .ed-head p { color: var(--pf-text-soft); }
 .pf-private-root .app-main .label { font: 700 0.78rem/1.2 "DM Mono", ui-monospace, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--pf-coral); }
 :root.pf-private-root[data-theme="light"] .app-main .label { color: #c2411f; }
 .pf-private-root .app-main h1.h2 { font: 800 clamp(2rem, 1.4rem + 3vw, 3.4rem)/1.08 "Manrope", sans-serif; letter-spacing: -0.03em; color: var(--pf-text); background: none; }
@@ -84,146 +84,31 @@
 .pf-private-root { scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 24px); }
 .pf-private-root body.has-bottom-nav { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 48px); }
 
-/* ---------- Portrait-led hero on the signed-in private profile (same composition as the public profile hero) ---------- */
-.pf-private-root body { --pf-violet: #8b5cf6; --pf-radius: 18px; --pf-display: "Manrope", ui-sans-serif, system-ui, sans-serif; --pf-data: "DM Mono", ui-monospace, monospace;
-  --pf-blob: linear-gradient(150deg, #5b3cf0 0%, #a53fe0 48%, #ff6f6a 100%); }
-.pf-private-root .ph-eyebrow { font: 700 0.78rem/1.2 var(--pf-data); letter-spacing: 0.16em; text-transform: uppercase; color: var(--pf-coral); margin: 0; }
-.pf-private-root .ph-actions, .pf-private-root .ph-meta, .pf-private-root .ph-badges { margin: 0; }
-.pf-private-root .ph-gradtext { background: var(--pf-grad-text); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; margin: 0; }
-.pf-private-root .ph-name { margin: 0; color: var(--pf-text); }
-.pf-private-root .ph-ring { position: absolute; inset: 20% 0 2% 4%; border-radius: 50%; border: 1.5px solid rgba(255, 140, 220, 0.5); transform: rotate(-12deg) scaleY(0.55); opacity: 0.6; pointer-events: none; }
-.pf-private-root .ph-hero { margin-bottom: clamp(20px, 3vw, 36px); }
-
-.pf-private-root .ph-hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding-block: clamp(36px, 6vw, 72px) clamp(28px, 4vw, 48px); }
-.pf-private-root .ph-hero__copy { display: grid; gap: 18px; min-width: 0; }
-.pf-private-root .ph-name { font: 800 clamp(2.5rem, 1.6rem + 4.2vw, 4.6rem)/1.04 var(--pf-display); letter-spacing: -0.03em; overflow-wrap: anywhere; text-wrap: balance; }
-.pf-private-root .ph-gradtext { background: var(--pf-grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-@supports not (background-clip: text) { .ph-gradtext { color: var(--pf-violet); -webkit-text-fill-color: currentColor; } }
-.pf-private-root .ph-headline { font: 800 clamp(1.2rem, 1rem + 1.4vw, 1.9rem)/1.25 var(--pf-display); letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
-.pf-private-root .ph-lede { color: var(--pf-text-soft); max-width: 46ch; font-size: 1.05rem; }
-.pf-private-root .ph-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-.pf-private-root .ph-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--pf-text-soft); font-size: 0.95rem; }
-.pf-private-root .ph-meta span { display: inline-flex; align-items: center; gap: 8px; }
-.pf-private-root .ph-meta svg { width: 18px; height: 18px; color: var(--pf-muted); }
+/* ---------- My Profile: the page itself is drawn by showcase.js / showcase.css; this is only what the owner sees around it ---------- */
+.pf-private-root body { --pf-violet: #8b5cf6; --pf-radius: 18px; --pf-display: "Manrope", ui-sans-serif, system-ui, sans-serif; --pf-data: "DM Mono", ui-monospace, monospace; overflow-x: clip; }
+.pf-private-root .app-main.ph-wide { max-width: 1160px; }
+.pf-private-root .ph-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pf-private-root .ph-link { color: var(--pf-text); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; }
+.pf-private-root .app-main > .pf-theme { display: flex; width: max-content; margin: 0 0 8px auto; }
+.pf-private-root .ph-status { display: grid; gap: 6px; padding: 14px 20px; margin-bottom: 24px; border: 1px dashed var(--pf-border-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
+.pf-private-root .ph-status__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; }
+.pf-private-root .ph-status p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 0.93rem; color: var(--pf-text-soft); }
+.pf-private-root .ph-status strong { color: var(--pf-text); }
 .pf-private-root .ph-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pf-ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-ok) 22%, transparent); flex: none; }
-.pf-private-root .ph-feedback { min-height: 1.5em; color: var(--pf-ok); font-weight: 600; font-size: 0.92rem; }
+.pf-private-root .ph-status[data-visible="0"] .ph-dot { background: var(--pf-coral); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-coral) 22%, transparent); }
+.pf-private-root .ph-meter { height: 8px; border-radius: 999px; background: var(--pf-surface-strong); overflow: hidden; }
+.pf-private-root .ph-meter i { display: block; height: 100%; width: var(--ph-done, 0%); border-radius: inherit; background: var(--pf-grad); transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pf-private-root .ph-feedback { min-height: 0; color: var(--pf-ok); font-weight: 600; font-size: 0.9rem; }
+.pf-private-root .ph-feedback:empty { display: none; }
 .pf-private-root .ph-feedback[data-kind="error"] { color: var(--pf-err); }
-.pf-private-root .ph-badges { display: flex; flex-wrap: wrap; gap: 8px; }
-.pf-private-root .ph-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--pf-border-strong); background: var(--pf-surface); font: 600 0.78rem/1 var(--pf-data); letter-spacing: 0.06em; text-transform: uppercase; color: var(--pf-text-soft); }
-.pf-private-root .ph-badge svg { width: 14px; height: 14px; color: var(--pf-ok); }
-
-/* portrait stage: organic gradient shape, optional cut-out, capability balloons on an orbit (end of this file) */
-.pf-private-root .ph-stage { position: relative; width: 100%; max-width: 520px; margin-inline: auto; aspect-ratio: 1 / 1.08; }
-.pf-private-root .ph-blob { position: absolute; inset: 10% 6% 0 12%; border-radius: 58% 42% 46% 54% / 46% 56% 44% 54%; background: var(--pf-blob); box-shadow: 0 40px 90px var(--pf-glow); }
-.pf-private-root .ph-blob::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(60% 50% at 30% 20%, rgba(255, 255, 255, 0.28), transparent 70%); }
-.pf-private-root .ph-ring { position: absolute; inset: 20% 0 2% 4%; border-radius: 50%; border: 1.5px solid rgba(255, 140, 220, 0.5); transform: rotate(-12deg) scaleY(0.55); opacity: 0.6; pointer-events: none; }
-.pf-private-root .ph-photo { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 104%; width: auto; max-width: 104%; object-fit: contain; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.4)); }
-.pf-private-root .ph-stage--framed .ph-blob { inset: 6% 4% 4% 10%; }
-.pf-private-root .ph-stage--framed .ph-frame { position: absolute; inset: 0 8% 4% 6%; border-radius: 26px; overflow: hidden; border: 1px solid var(--pf-border-strong); box-shadow: 0 30px 70px var(--pf-glow); background: var(--pf-bg-2); }
-.pf-private-root .ph-stage--framed .ph-photo { position: absolute; inset: 0; left: 0; transform: none; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--pf-fx, 50%) var(--pf-fy, 20%); filter: none; }
-.pf-private-root .ph-stage--initial .ph-initial { position: absolute; inset: 14% 10% 4% 14%; display: grid; place-items: center; border-radius: 58% 42% 46% 54% / 46% 56% 44% 54%; background: var(--pf-blob); font: 800 clamp(5rem, 4rem + 8vw, 10rem)/1 var(--pf-display); color: rgba(255, 255, 255, 0.92); box-shadow: 0 40px 90px var(--pf-glow); }
-@media (max-width: 860px) {
-  .pf-private-root .ph-hero { grid-template-columns: 1fr; padding-block: 20px 24px; gap: 8px; }
-  .pf-private-root .ph-hero__portrait { order: -1; }
-  .pf-private-root .ph-stage { max-width: 380px; }
-  .pf-private-root .ph-hero__copy { text-align: left; }
-}
-
-.pf-private-root .ph-skel { border-radius: 12px; background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.12), rgba(255,255,255,0.05)); background-size: 200% 100%; animation: ph-shimmer 1.6s linear infinite; }
+.pf-private-root .ph-state { padding: 56px 0; display: grid; gap: 14px; justify-items: start; }
+.pf-private-root .ph-state h1, .pf-private-root .ph-state h2 { margin: 0; font: 800 clamp(1.6rem, 1.3rem + 1.4vw, 2.2rem)/1.2 var(--pf-display); color: var(--pf-text); }
+.pf-private-root .ph-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.pf-private-root .ph-skel { border-radius: 12px; background: linear-gradient(90deg, rgba(139,92,246,0.08), rgba(139,92,246,0.2), rgba(139,92,246,0.08)); background-size: 200% 100%; animation: ph-shimmer 1.6s linear infinite; }
 .pf-private-root .ph-skel--name { height: clamp(48px, 8vw, 72px); width: min(100%, 360px); }
 .pf-private-root .ph-skel--line { height: 26px; width: min(100%, 260px); }
 @keyframes ph-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .pf-private-root .ph-skel { animation: none; } }
-
-/* =====================================================================================================================
-   Capability balloons circle the portrait in 3D, the same orbit as the public profile and the professionals page: a
-   tilted ring that turns slowly, nearer balloons larger and brighter, farther ones passing behind the portrait. Hover
-   pauses it; the pointer tilts it. --W is the stage width in px, set by my-profile.js. Reduced motion: still ring.
-   ===================================================================================================================== */
-@property --ph-s { syntax: "<angle>"; initial-value: 0deg; inherits: true; }
-.pf-private-root body { overflow-x: clip; }
-.pf-private-root .ph-stage { --W: 480px; --R: calc(var(--W) * 0.41); perspective: calc(var(--W) * 2.3); perspective-origin: 50% 36%; transform-style: preserve-3d; }
-/* the shapes behind the portrait sit farther back than the ring, so a balloon at the back passes in front of them */
-.pf-private-root .ph-blob { transform-origin: 46.3% 28.9%; transform: translateZ(calc(var(--W) * -0.5)) scale(1.217); }
-.pf-private-root .ph-ring { transform: translateZ(calc(var(--W) * -0.48)) scale(1.209) rotate(-12deg) scaleY(0.55); }
-.pf-private-root .ph-stage--framed .ph-blob { transform-origin: 46.5% 33.3%; }
-.pf-private-root .ph-orbit { position: absolute; left: 50%; top: 62%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(calc(var(--px, 0) * 9deg)); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); pointer-events: none; }
-.pf-private-root .ph-orbit__track { position: absolute; left: calc(var(--R) * -1); top: calc(var(--R) * -1); width: calc(var(--R) * 2); height: calc(var(--R) * 2); border-radius: 50%; border: 1px dashed rgba(169, 139, 255, 0.4); transform: rotateX(90deg); }
-.pf-private-root .ph-chip {
-  --ang: calc(var(--a, 0deg) + var(--ph-s));
-  --cw: max(150px, calc(var(--W) * 0.38));
-  position: absolute; left: 0; top: 0; width: var(--cw); margin: calc(max(30px, var(--W) * 0.046) * -1) 0 0 calc(var(--cw) / -2);
-  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; pointer-events: auto;
-  border: 1px solid rgba(255, 255, 255, 0.2); background: linear-gradient(160deg, rgba(40, 30, 82, 0.96), rgba(20, 14, 44, 0.96));
-  box-shadow: 0 18px 36px -12px rgba(8, 4, 24, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  color: #f4f2fb; font: 700 max(12.5px, calc(var(--W) * 0.027))/1.22 var(--pf-display); text-wrap: balance;
-  transform: rotateY(var(--ang)) translateZ(var(--R)) rotateY(calc(var(--ang) * -1)) rotateX(15deg);
-  opacity: calc(0.4 + 0.6 * (1 + cos(var(--ang))) / 2);
-}
-.pf-private-root .ph-chip svg { flex: none; width: 22px; height: 22px; color: var(--pf-coral); filter: drop-shadow(0 0 8px currentColor); }
-.pf-private-root .ph-chip span { min-width: 0; overflow-wrap: break-word; hyphens: none; }
-.pf-private-root .ph-chip:nth-child(3) svg { color: #ff8a5c; }
-.pf-private-root .ph-chip:nth-child(4) svg { color: #5ee6d4; }
-.pf-private-root .ph-chip:nth-child(5) svg { color: #c46bd0; }
-@media (max-width: 560px) {
-  .pf-private-root .ph-stage { --R: calc(var(--W) * 0.33); }
-  .pf-private-root .ph-chip { padding: 10px 12px; }
-  .pf-private-root .ph-chip svg { width: 18px; height: 18px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pf-private-root .ph-orbit { animation: ph-orbit-turn 28s linear infinite; }
-  .pf-private-root .ph-stage:hover .ph-orbit { animation-play-state: paused; }
-}
-@keyframes ph-orbit-turn { to { --ph-s: 360deg; } }
-
-/* =====================================================================================================================
-   My Profile: below the hero, the same blocks members see
-   ===================================================================================================================== */
-/* the site-wide stylesheet pads every <section> like a marketing page; these are compact profile blocks */
-.pf-private-root #my-profile .ph-facts, .pf-private-root #my-profile .ph-section { padding: 0; }
-.pf-private-root #my-profile .ph-hero { padding-top: 8px; }
-.pf-private-root .app-main > .pf-theme { display: flex; width: max-content; margin: 0 0 8px auto; }
-.pf-private-root .ph-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.pf-private-root .ph-actions .btn svg { width: 18px; height: 18px; flex: none; }
-.pf-private-root .ph-link { color: var(--pf-text); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; }
-.pf-private-root .ph-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 10px 20px; margin-bottom: 24px; border: 1px dashed var(--pf-border-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
-.pf-private-root .ph-status p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 0.95rem; }
-.pf-private-root .ph-status strong { color: var(--pf-text); }
-.pf-private-root .ph-status[data-visible="0"] .ph-dot { background: var(--pf-coral); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-coral) 22%, transparent); }
-.pf-private-root .ph-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 40px; }
-.pf-private-root .ph-tile { display: flex; align-items: center; gap: 16px; padding: 20px; border: 1px solid var(--pf-border); border-radius: var(--pf-radius); background: var(--pf-surface); min-width: 0; }
-.pf-private-root .ph-tile:hover { border-color: var(--pf-violet); }
-.pf-private-root .ph-tile__icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: color-mix(in srgb, var(--pf-violet) 24%, transparent); color: var(--pf-text); }
-.pf-private-root .ph-tile__icon svg { width: 22px; height: 22px; }
-.pf-private-root .ph-tile > div { min-width: 0; }
-.pf-private-root .ph-tile p.ph-tile__label { margin: 0 0 4px; font: 600 0.72rem/1.2 var(--pf-data); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pf-muted); }
-.pf-private-root .ph-tile p.ph-tile__value { margin: 0; font: 800 1.1rem/1.3 var(--pf-display); color: var(--pf-text); overflow-wrap: anywhere; }
-.pf-private-root .ph-section { margin-bottom: 44px; min-width: 0; }
-.pf-private-root .ph-section__title { margin: 6px 0 20px; font: 800 clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem)/1.15 var(--pf-display); letter-spacing: -0.02em; color: var(--pf-text); text-wrap: balance; }
-.pf-private-root .ph-duo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
-.pf-private-root .ph-duo--one { grid-template-columns: minmax(0, 1fr); }
-.pf-private-root .ph-pills { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0; padding: 0; }
-.pf-private-root .ph-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--pf-border-strong); border-radius: 999px; background: var(--pf-surface); font-weight: 600; color: var(--pf-text); overflow-wrap: anywhere; }
-.pf-private-root .ph-pill:hover { border-color: var(--pf-violet); background: var(--pf-surface-strong); }
-.pf-private-root .ph-pill svg { width: 18px; height: 18px; color: var(--pf-coral); flex: none; }
-.pf-private-root .ph-timeline { list-style: none; margin: 0; padding: 0 0 0 24px; border-left: 2px solid var(--pf-border); display: grid; gap: 28px; }
-.pf-private-root .ph-timeline__item { position: relative; }
-.pf-private-root .ph-timeline__item::before { content: ""; position: absolute; left: -31px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--pf-grad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-violet) 24%, transparent); }
-.pf-private-root .ph-timeline h3 { margin: 0 0 4px; font: 800 1.1rem/1.35 var(--pf-display); color: var(--pf-text); }
-.pf-private-root .ph-timeline p { margin: 0; }
-.pf-private-root .ph-timeline p.ph-timeline__period { margin-top: 4px; font: 500 0.8rem/1.4 var(--pf-data); color: var(--pf-muted); }
-.pf-private-root .ph-timeline ul { margin: 8px 0 0; padding-left: 18px; color: var(--pf-text-soft); display: grid; gap: 4px; }
-.pf-private-root .ph-edu { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.pf-private-root .ph-edu li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--pf-border); border-radius: var(--pf-radius); background: var(--pf-surface); color: var(--pf-text-soft); overflow-wrap: anywhere; }
-.pf-private-root .ph-edu li:hover { border-color: var(--pf-violet); }
-.pf-private-root .ph-edu svg { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--pf-ok); }
-.pf-private-root .ph-state { padding: 56px 0; display: grid; gap: 14px; justify-items: start; }
-.pf-private-root .ph-state h1, .pf-private-root .ph-state h2 { margin: 0; font: 800 clamp(1.6rem, 1.3rem + 1.4vw, 2.2rem)/1.2 var(--pf-display); color: var(--pf-text); }
-@media (max-width: 860px) { .pf-private-root .ph-duo { grid-template-columns: minmax(0, 1fr); gap: 0; } }
-@media (prefers-reduced-motion: no-preference) {
-  .pf-private-root .ph-rv { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease; transition-delay: calc(var(--i, 0) * 70ms); }
-  .pf-private-root .ph-rv.ph-in { opacity: 1; transform: none; }
-}
 
 /* =====================================================================================================================
    Edit profile: one row per part, each with its switch and its own editor
@@ -286,3 +171,16 @@
   .pf-private-root .ed-switch__state { display: none; }
   .pf-private-root .ed-head .btn { width: 100%; }
 }
+
+/* editor: progress, repeated entries, suggestions */
+.pf-private-root #ed-progress:not(:empty) { margin-bottom: 20px; }
+.pf-private-root .ed-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-private-root .ed-chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--pf-border-strong); background: var(--pf-surface); color: var(--pf-text); font: 600 0.84rem/1 var(--pf-display); cursor: pointer; }
+.pf-private-root .ed-chip:hover { border-color: var(--pf-violet); }
+.pf-private-root .ed-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--pf-border); border-radius: 14px; }
+.pf-private-root .ed-group .btn { justify-self: start; }
+.pf-private-root .ed-prefix { display: flex; align-items: center; gap: 10px; }
+.pf-private-root .ed-prefix > span { flex: none; font-weight: 800; color: var(--pf-text); }
+.pf-private-root .ed-prefix input { flex: 1; min-width: 0; }
+.pf-private-root .ed-row { scroll-margin-top: 90px; }
+
