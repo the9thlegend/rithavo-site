@@ -17,7 +17,8 @@ import httpx
 
 import config
 
-REQUEST_TIMEOUT_SECONDS = 10.0
+# long enough for the profile service to start up after a quiet spell (the function itself may run for 60 seconds)
+REQUEST_TIMEOUT_SECONDS = 25.0
 MIN_SECRET_LENGTH = 32
 
 

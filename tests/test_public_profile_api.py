@@ -333,6 +333,19 @@ def test_writes_are_rate_limited_per_viewer(env):
     assert env.client.post(f"/public-profile/{SLUG}/follow").status_code == 429
 
 
+def test_the_website_waits_long_enough_for_the_profile_service_to_start(env, monkeypatch):
+    seen = []
+    real = profile_client._do_request
+
+    def spy(method, url, headers, json_body, timeout):
+        seen.append(timeout)
+        return real(method, url, headers, json_body, timeout)
+
+    monkeypatch.setattr(profile_client, "_do_request", spy)
+    assert env.client.get("/my-public-profile").status_code == 200
+    assert seen == [25.0]
+
+
 def test_saving_ones_own_profile_has_its_own_larger_limit(env):
     for _ in range(90):
         assert env.client.post("/my-profile-extras", json={"subtitle": "x"}).status_code == 200

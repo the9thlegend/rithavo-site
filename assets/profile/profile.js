@@ -325,7 +325,7 @@
     if (state.photo) { URL.revokeObjectURL(state.photo.url); state.photo = null; }
     var has = d.kind === "business" ? (d.logo && d.logo.present) : (d.photo && d.photo.present);
     if (!has) { return Promise.resolve(); }
-    return fetch("/api/public-profile/" + slug + "/photo", { credentials: "same-origin", cache: "no-store" }).then(function (res) {
+    return PF.fetchTwice("/api/public-profile/" + slug + "/photo", { credentials: "same-origin", cache: "no-store" }).then(function (res) {
       if (!res.ok) { return; }
       var alpha = res.headers.get("X-Rithavo-Photo-Alpha") === "1";
       return res.blob().then(function (blob) { state.photo = { url: URL.createObjectURL(blob), alpha: alpha }; });

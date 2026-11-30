@@ -60,11 +60,19 @@
 
   function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
 
+  // Loading is asked once more after a temporary failure (no connection, or the server still starting) before an error is
+  // shown. Only reading is repeated, never a save.
+  var TEMPORARY = { 502: true, 503: true, 504: true };
+  function fetchTwice(url, init) {
+    function again() { return new Promise(function (done) { window.setTimeout(done, 800); }).then(function () { return fetch(url, init); }); }
+    return fetch(url, init).then(function (r) { return TEMPORARY[r.status] ? again() : r; }, again);
+  }
+
   /* JSON request to this same origin. Resolves { status, data, headers }; never rejects (a network failure is status 0). */
   function api(method, url, body) {
     var init = { method: method, credentials: "same-origin", headers: { "Accept": "application/json" }, cache: "no-store" };
     if (body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(body); }
-    return fetch(url, init).then(function (res) {
+    return (method === "GET" ? fetchTwice : fetch)(url, init).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
         return { status: res.status, data: data, headers: res.headers };
       });
@@ -101,5 +109,5 @@
     surfaces.forEach(function (s) { io.observe(s); });
   }
 
-  window.PF = { ICONS: ICONS, CHIP_ICONS: CHIP_ICONS, svg: svg, el: el, clear: clear, api: api, toast: toast, copyText: copyText, watchActionBar: watchActionBar };
+  window.PF = { ICONS: ICONS, CHIP_ICONS: CHIP_ICONS, svg: svg, el: el, clear: clear, api: api, fetchTwice: fetchTwice, toast: toast, copyText: copyText, watchActionBar: watchActionBar };
 })();

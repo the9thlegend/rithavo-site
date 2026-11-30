@@ -19,10 +19,17 @@
     return n;
   }
   function clear(n) { while (n.firstChild) { n.removeChild(n.firstChild); } }
+  // Loading is asked once more after a temporary failure (no connection, or the server still starting) before an error is
+  // shown. Only reading is repeated, never a save.
+  var TEMPORARY = { 502: true, 503: true, 504: true };
+  function fetchTwice(url, init) {
+    function again() { return new Promise(function (done) { window.setTimeout(done, 800); }).then(function () { return fetch(url, init); }); }
+    return fetch(url, init).then(function (r) { return TEMPORARY[r.status] ? again() : r; }, again);
+  }
   function api(method, url, body) {
     var init = { method: method, credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } };
     if (body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(body); }
-    return fetch(url, init).then(function (res) {
+    return (method === "GET" ? fetchTwice : fetch)(url, init).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) { return { status: res.status, data: data }; });
     }).catch(function () { return { status: 0, data: null }; });
   }

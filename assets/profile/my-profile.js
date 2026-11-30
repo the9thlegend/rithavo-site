@@ -15,8 +15,15 @@
   if (!root || !Show || !window.fetch) { return; }
   var el = Show.el, svg = Show.svg;
 
+  // Loading is asked once more after a temporary failure (no connection, or the server still starting) before an error is
+  // shown. Only reading is repeated, never a save.
+  var TEMPORARY = { 502: true, 503: true, 504: true };
+  function fetchTwice(url, init) {
+    function again() { return new Promise(function (done) { window.setTimeout(done, 800); }).then(function () { return fetch(url, init); }); }
+    return fetch(url, init).then(function (r) { return TEMPORARY[r.status] ? again() : r; }, again);
+  }
   function get(url) {
-    return fetch(url, { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } }).then(function (r) {
+    return fetchTwice(url, { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } }).then(function (r) {
       if (r.status !== 200) { return { status: r.status, data: null }; }
       return r.json().then(function (d) { return { status: 200, data: d }; });
     }).catch(function () { return { status: 0, data: null }; });
@@ -106,7 +113,7 @@
         remember(slug);
         if (portrait || !(d.photo && d.photo.present)) { draw(d, mine, content, null, portrait); return null; }
         // the owner's own confirmed photograph: one request gives both the transparency flag and the image
-        return fetch(base + "/photo", { credentials: "same-origin", cache: "no-store" }).then(function (res) {
+        return fetchTwice(base + "/photo", { credentials: "same-origin", cache: "no-store" }).then(function (res) {
           if (res.status !== 200) { return null; }
           var alpha = res.headers.get("X-Rithavo-Photo-Alpha") === "1";
           return res.blob().then(function (b) { return { url: URL.createObjectURL(b), alpha: alpha }; });
