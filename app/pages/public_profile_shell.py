@@ -40,7 +40,7 @@ _HEAD = """<!DOCTYPE html>
       <div class="pf-theme" role="group" aria-label="Theme"><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button><button type="button" data-theme-choice="system" aria-pressed="false">System</button></div>
       <div class="pf-contents" id="pf-nav-actions"></div>
       <details class="pf-menu"><summary aria-label="Menu">Menu</summary>
-        <div class="pf-menu__panel"><div id="pf-menu-links" class="pf-contents"></div><a href="/home/">Rithavo home</a>
+        <div class="pf-menu__panel"><div id="pf-menu-links" class="pf-contents"></div><a href="/profile/">My Profile</a>
           <div class="pf-menu__theme" role="group" aria-label="Theme"><span class="pf-eyebrow">Theme</span><div class="pf-theme"><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button><button type="button" data-theme-choice="system" aria-pressed="false">System</button></div></div></div>
       </details>
     </div>
@@ -76,7 +76,7 @@ _LOCKUP = r"""<a class="wordmark" href="/"><svg class="mark" viewBox="0 0 24 24"
 
 # Bump when profile.css / common.js / profile.js / manage.js change: the files are cached by browsers and the
 # service worker, so the URL has to change for visitors to get the new copy.
-ASSET_VERSION = "20261127a"
+ASSET_VERSION = "20261130a"
 
 
 def _page(title: str, skip: str, script: str) -> str:

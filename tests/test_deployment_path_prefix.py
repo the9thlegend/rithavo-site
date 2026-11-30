@@ -48,8 +48,8 @@ def test_magic_link_email_points_at_the_api_prefixed_verify_url(db):
 
 def test_post_verify_redirect_targets_the_static_onboarding_page_never_under_api(db):
     """P0: a brand-new user (no career_profiles row) lands on /onboarding/,
-    not /home/ — see test_the_same_redirect_target_is_used_in_local_dev_and_tests
-    below for the existing-profile case, which still lands on /home/.
+    not /profile/ — see test_the_same_redirect_target_is_used_in_local_dev_and_tests
+    below for the existing-profile case, which lands on /profile/.
     Either way, the redirect must never carry the "/api" prefix this same
     request arrived under — that's the actual invariant this file exists
     to protect, unaffected by which static page it now points at."""
@@ -72,7 +72,7 @@ def test_the_same_redirect_target_is_used_in_local_dev_and_tests(app_and_client,
     """The destination must not depend on any "/api" concept — local dev
     and this very test suite have none, and must still land on the same
     place. This user already has a career_profiles row (P0 onboarding
-    only applies to brand-new users), so the target is /home/."""
+    only applies to brand-new users), so the target is /profile/."""
     app, client = app_and_client
     app.state.email_sender.sent.clear()
     user_id = db.get_or_create_user("local-redirect-check@example.com")
@@ -82,7 +82,7 @@ def test_the_same_redirect_target_is_used_in_local_dev_and_tests(app_and_client,
     token = re.search(r"token=(\S+)", body).group(1)
     resp = client.get(f"/auth/verify?token={token}", follow_redirects=False)
     assert resp.status_code == 302
-    assert resp.headers["location"] == "http://testserver/home/"
+    assert resp.headers["location"] == "http://testserver/profile/"
 
 
 def test_a_brand_new_user_with_no_profile_lands_on_onboarding_locally(app_and_client):

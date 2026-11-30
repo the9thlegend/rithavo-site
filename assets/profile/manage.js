@@ -195,7 +195,7 @@
 
   function tabs(active) {
     return el("nav", { class: "pf-tabs", "aria-label": "Profile type" }, [
-      el("a", { href: "/c/manage", class: "pf-tab", "aria-current": active === "person" ? "page" : false, text: "Personal profile" }),
+      el("a", { href: "/profile/manage/", class: "pf-tab", "aria-current": active === "person" ? "page" : false, text: "Personal profile" }),
       el("a", { href: "/c/manage?view=business", class: "pf-tab", "aria-current": active === "business" ? "page" : false, text: "Business" })]);
   }
 

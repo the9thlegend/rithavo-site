@@ -5,7 +5,7 @@
   "description": "Rithavo: understand where you stand and move forward. Career, Product Studio and Business Transformation.",
   "lang": "en",
   "dir": "ltr",
-  "start_url": "/home/?source=pwa",
+  "start_url": "/profile/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

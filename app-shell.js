@@ -58,8 +58,8 @@ const RithavoApp = (() => {
   }
 
   const TABS = [
-    { key: "home", label: "Home", href: "/home/" },
-    { key: "profile", label: "Profile", href: "/profile/" },
+    { key: "profile", label: "My Profile", href: "/profile/" },
+    { key: "home", label: "Explore", href: "/home/" },
     { key: "career-intelligence", label: "Career Intelligence", href: "/career-intelligence/" },
     { key: "application-diagnosis", label: "Application Diagnostic", href: "/application-diagnosis/" },
     { key: "resumes", label: "Resumes", href: "/resumes/" },
@@ -81,7 +81,7 @@ const RithavoApp = (() => {
       `<li><a href="${t.href}" ${t.key === activeKey ? 'aria-current="page"' : ""}>${t.label}</a></li>`
     ).join("");
     mount.innerHTML = `
-      <a class="wordmark" href="/home/">
+      <a class="wordmark" href="/profile/">
         <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" width="24" height="24">
           <path d="M4 5 L12.5 12 L4 19" fill="none" stroke="var(--g1)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
           <path d="M11 4 L21 12 L11 20" fill="none" stroke="var(--g3)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>

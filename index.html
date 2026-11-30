@@ -39,7 +39,7 @@
   // as soon as the check resolves. Never blocks or delays anonymous
   // rendering, and never touches magic-link auth itself.
   fetch("/api/me", { credentials: "same-origin" }).then(function (resp) {
-    if (resp.ok) window.location.replace("/home/");
+    if (resp.ok) window.location.replace("/profile/");
   }).catch(function () { /* offline/error: stay on the public page */ });
 })();
 </script>

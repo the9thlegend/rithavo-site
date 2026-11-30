@@ -45,7 +45,7 @@ def test_manifest_is_installable_and_same_origin():
     assert m["display"] == "standalone"
     assert m["scope"] == "/" and m["id"] == "/"
     assert m["start_url"].startswith("/") and not m["start_url"].startswith("//")
-    assert m["start_url"].split("?")[0] == "/home/"
+    assert m["start_url"].split("?")[0] == "/profile/"
     for key in ("background_color", "theme_color"):
         assert re.fullmatch(r"#[0-9a-fA-F]{6}", m[key])
     for icon in m["icons"]:
@@ -87,7 +87,7 @@ def test_the_home_page_offers_no_card_handoff_in_the_browser_or_the_installed_ap
     home = (ROOT / "home/index.html").read_text(encoding="utf-8")
     for needle in ("card-handoff", "card-continue", "card-view-btn", "card-share-btn", "/card/continue", "handoff_url", "form.submit", "app.rithavo"):
         assert needle not in home, needle
-    assert 'href="/profile/"' in home and "isn't available on rithavo.com" in home   # accurate on-domain status, Profile link kept
+    assert 'href="/profile/"' in home and "card-status" not in home   # Explore: no Card panel; a member without a profile is pointed to it
     css = (ROOT / "pwa.css").read_text(encoding="utf-8")
     assert "@media (display-mode: standalone) { .pwa-hide-in-app { display: none !important; } }" in css   # kept for any future app-only hiding
 

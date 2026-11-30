@@ -39,6 +39,7 @@ from app.diagnosis_engine import InvalidJobDescriptionError, cta_for_verdict, ev
 from app.email_sender import EmailNotConfigured, UnconfiguredEmailSender, get_email_sender
 from app.payment_gateway import get_gateway
 from app.photo_access import fetch_selected_photo, issue_photo_access_token
+from app import profile_client
 from app.profile_proxy import proxy_profile_edit
 from app.pricing import APPLICATION_DIAGNOSIS_MAX_REVISIONS, CAREER_INTELLIGENCE_PRICE_INR
 from app.rate_limit import RateLimiter
@@ -216,7 +217,7 @@ def auth_verify(request: Request, token: str):
 def _post_login_redirect(request: Request, db, user_id: int) -> RedirectResponse:
     """Shared by every "just authenticated" route (magic-link verify,
     password login, password-reset success). The destination is a static
-    customer-facing page (rithavo-site/home/index.html), not this API's
+    customer-facing page (rithavo-site/profile/index.html), not this API's
     own /profile route — per the brief, /api/profile stays an API
     endpoint and is never rendered as HTML. Unlike the Phase 2B-1.6 fix
     (request.url_for, which correctly resolves an *API* route under
@@ -224,14 +225,14 @@ def _post_login_redirect(request: Request, db, user_id: int) -> RedirectResponse
     at all, so the target must be built from the request's origin only —
     scheme + netloc, deliberately ignoring root_path — never a hardcoded
     "https://rithavo.com", so this keeps working unprefixed against
-    local dev/tests (http://testserver/home/) and correctly prefix-free
-    in production (https://rithavo.com/home/).
+    local dev/tests (http://testserver/profile/) and correctly prefix-free
+    in production (https://rithavo.com/profile/).
 
     P0 onboarding: a user with no career_profiles row yet (never touched
     app.rithavo.com, and hasn't completed rithavo.com's own onboarding
-    either) goes to /onboarding/ instead of straight to /home/ —
+    either) goes to /onboarding/ instead of straight to /profile/ —
     everyone else (existing profile, however it was created) is
-    unaffected and still lands on /home/ exactly as before.
+    unaffected and lands on their own profile.
 
     Home/Explore/Admin Integration Phase: a Super Admin lands on
     /admin/ instead — checked first, since the bootstrap account has no
@@ -241,7 +242,7 @@ def _post_login_redirect(request: Request, db, user_id: int) -> RedirectResponse
         path = "admin"
     else:
         has_profile = db.get_career_profile(user_id) is not None
-        path = "home" if has_profile else "onboarding"
+        path = "profile" if has_profile else "onboarding"
     destination = f"{request.url.scheme}://{request.url.netloc}/{path}/"
     return RedirectResponse(destination, status_code=302)
 
@@ -542,6 +543,10 @@ def get_profile(request: Request):
 
 @app.get("/profile/edit")
 async def profile_edit_proxy_root(request: Request):
+    """"Edit profile" opens the one Edit screen on this site. The sibling's older page stays reachable with ?classic=1
+    (resume upload, Professional DNA), and is still what is served while profile management is off."""
+    if _native_editor_enabled() and "classic" not in request.query_params:
+        return RedirectResponse("/profile/manage/", status_code=302)
     return await proxy_profile_edit(request)
 
 
@@ -557,7 +562,15 @@ async def profile_edit_proxy(request: Request, rest: str):
 
 @app.post("/profile/edit/{rest:path}")
 async def profile_edit_proxy_post(request: Request, rest: str):
-    return await proxy_profile_edit(request, rest)
+    response = await proxy_profile_edit(request, rest)
+    # a form on the older page returns to that page, not to the new Edit screen
+    if _native_editor_enabled() and response.headers.get("location") == "/profile/edit":
+        response.headers["location"] = "/profile/edit?classic=1"
+    return response
+
+
+def _native_editor_enabled() -> bool:
+    return bool(config.PROFILE_MANAGEMENT_ENABLED) and profile_client.is_configured()
 
 
 @app.get("/career-intelligence")

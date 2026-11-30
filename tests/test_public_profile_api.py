@@ -33,6 +33,9 @@ MANAGEMENT_ROUTES = [
     ("GET", "/my-business"),
     ("POST", "/my-business"),
     ("GET", "/my-photos/3/image"),
+    ("GET", "/my-profile-content"),
+    ("POST", "/my-profile-content"),
+    ("POST", "/my-experience"),
 ]
 
 
@@ -284,6 +287,20 @@ def test_management_errors_surface_the_trust_requirement_message(env):
         409, json={"detail": "Making your profile visible needs a confirmed profile photograph.", "code": "trust_required"})
     r = env.client.post("/my-public-profile", json={"is_discoverable": True})
     assert r.status_code == 409 and r.json()["code"] == "trust_required"
+
+
+def test_content_and_experience_are_relayed_to_the_owners_endpoints(env):
+    payload = {"name": "A", "experience": [{"id": 9, "title": "Lead", "location": "Pune"}]}
+    env.fake.responses[("GET", "/internal/api/me/content")] = httpx.Response(200, json=payload)
+    assert env.client.get("/my-profile-content").json() == payload
+    long_text = {"action": "save", "title": "Lead", "description": "x" * 12_000}  # larger than the switches' limit
+    assert env.client.post("/my-experience", json=long_text).status_code == 200
+    assert env.fake.calls[-1]["path"] == "/internal/api/me/experience" and env.fake.calls[-1]["json"] == long_text
+    env.client.post("/my-profile-content", json={"skills": ["One, two"]})
+    assert env.fake.calls[-1]["path"] == "/internal/api/me/content" and env.fake.calls[-1]["json"] == {"skills": ["One, two"]}
+    before = len(env.fake.calls)
+    assert env.client.post("/my-profile-content", json={"headline": "x" * 70_000}).status_code == 422
+    assert len(env.fake.calls) == before
 
 
 # ---- rate limiting -------------------------------------------------------------------------------------------------

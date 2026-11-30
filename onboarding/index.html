@@ -106,7 +106,7 @@
   </section>
 </div>
 
-<script src="/app-shell.js?v=20261106"></script>
+<script src="/app-shell.js?v=20261130a"></script>
 <script>
 (async () => {
   const me = await RithavoApp.requireSession();
@@ -280,7 +280,7 @@
           education: educationEntries,
         }),
       });
-      window.location.href = "/home/";
+      window.location.href = "/profile/";
     } catch (err) {
       banner.innerHTML = `<div class="app-banner app-banner-error">${err.message}</div>`;
       btn.disabled = false;

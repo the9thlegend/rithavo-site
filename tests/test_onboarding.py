@@ -303,4 +303,4 @@ def test_full_round_trip_new_user_onboards_then_lands_on_home_next_time(app_and_
     body = app.state.email_sender.sent[-1]["body"]
     token = re.search(r"token=(\S+)", body).group(1)
     resp = client.get(f"/auth/verify?token={token}", follow_redirects=False)
-    assert resp.headers["location"].endswith("/home/")
+    assert resp.headers["location"].endswith("/profile/")

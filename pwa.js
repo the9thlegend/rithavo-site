@@ -161,7 +161,6 @@
   }
 
   var CAREER_LINKS = [
-    ["Profile", "/profile/"],
     ["Career Intelligence", "/career-intelligence/"],
     ["Application Diagnostic", "/application-diagnosis/"],
     ["Resumes", "/resumes/"],
@@ -175,6 +174,7 @@
   function activeKey() {
     var p = location.pathname.replace(/\/+$/, "") || "/";
     if (p === "/home") return "home";
+    if (p === "/profile" || p === "/profile/manage") return "profile";
     if (p === "/systems") return "systems";
     if (p === "/growth") return "growth";
     if (p === "/account") return "account";
@@ -200,7 +200,7 @@
 
   function buildNav() {
     nav = el("nav", { "class": "pwa-bottomnav", "aria-label": "Primary" });
-    nav.appendChild(link("home", "Home", "/home/"));
+    nav.appendChild(link("profile", "Profile", "/profile/"));
     var careerBtn = el("button", { type: "button", "data-key": "career", "aria-haspopup": "dialog", "aria-expanded": "false", html: svg("career") });
     careerBtn.appendChild(el("span", { "class": "pwa-nav-label", text: "Career" }));
     careerBtn.addEventListener("click", function () { openSheet(careerBtn); });

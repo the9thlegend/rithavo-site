@@ -168,7 +168,7 @@ def test_the_profile_css_keeps_its_accessibility_rules():
 
 def test_both_profile_heroes_orbit_capabilities_and_fall_back_to_skills():
     rule = "s.capabilities && s.capabilities.length ? s.capabilities : "
-    for script, css_name, prefix in (("profile.js", "profile.css", "pf"), ("private-hero.js", "private.css", "ph")):
+    for script, css_name, prefix in (("profile.js", "profile.css", "pf"), ("my-profile.js", "private.css", "ph")):
         js = (ROOT / "assets" / "profile" / script).read_text(encoding="utf-8")
         assert rule in js and "s.skills" in js and prefix + "-orbit" in js, script
         css = (ROOT / "assets" / "profile" / css_name).read_text(encoding="utf-8")
@@ -177,9 +177,12 @@ def test_both_profile_heroes_orbit_capabilities_and_fall_back_to_skills():
 
 
 def test_profile_scripts_never_turn_server_text_into_markup():
-    for name in ("common.js", "profile.js", "manage.js"):
+    for name in ("common.js", "profile.js", "manage.js", "my-profile.js", "editor.js"):
         js = (ROOT / "assets" / "profile" / name).read_text(encoding="utf-8")
-        for banned in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "setAttribute(\"style\"", "localStorage"):
+        banned_here = ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "setAttribute(\"style\""]
+        if name != "my-profile.js":  # it remembers the member's own profile address so repeat visits start faster
+            banned_here.append("localStorage")
+        for banned in banned_here:
             assert banned not in js, f"{name}: {banned}"
         # the SVG namespace identifier is not a network address; nothing else may look like one
         assert "http://" not in js.replace("http://www.w3.org/2000/svg", "") and "https://" not in js, name
@@ -253,15 +256,19 @@ def test_manage_page_is_a_literal_route_that_cannot_shadow_a_slug():
 
 def test_manage_page_needs_its_flag_then_a_session(managed, monkeypatch):
     app, client = managed
-    anon = client.get("/c/manage", follow_redirects=False)
-    assert anon.status_code == 302 and anon.headers["location"] == "/sign-in/?next=/c/manage"
+    business = "/c/manage?view=business"
+    anon = client.get(business, follow_redirects=False)
+    assert anon.status_code == 302 and anon.headers["location"] == "/sign-in/?next=/c/manage?view=business"
     monkeypatch.setattr(config, "PROFILE_MANAGEMENT_ENABLED", False)
-    assert client.get("/c/manage", follow_redirects=False).status_code == 404  # flag first, even for anonymous callers
+    for url in (business, "/c/manage"):
+        assert client.get(url, follow_redirects=False).status_code == 404  # flag first, even for anonymous callers
     monkeypatch.setattr(config, "PROFILE_MANAGEMENT_ENABLED", True)
     login_via_magic_link(client, app, "member@example.test")
-    r = client.get("/c/manage")
+    r = client.get(business)
     assert r.status_code == 200 and r.headers["cache-control"] == "private, no-store" and r.headers["x-robots-tag"] == "noindex, nofollow"
     assert "manage.js" in r.text and "unsafe-inline" not in r.headers["content-security-policy"]
+    personal = client.get("/c/manage", follow_redirects=False)
+    assert personal.status_code == 302 and personal.headers["location"] == "/profile/manage/"
 
 
 def test_photo_thumbnail_route_is_gated_and_validated_by_hand(managed, monkeypatch):
@@ -277,22 +284,23 @@ def test_photo_thumbnail_route_is_gated_and_validated_by_hand(managed, monkeypat
 
 # ---- release R3 and the entry point on the private /profile/ page -------------------------------------------------------
 
-def test_private_profile_page_gets_the_entry_point_script_and_no_unconditional_management_link():
-    html = (ROOT / "profile" / "index.html").read_text(encoding="utf-8")
-    assert 'id="public-profile-entry"' in html and "private-class.js" in html and 'src="/assets/profile/entry.js?v=' in html
-    assert "/c/manage" not in html, "the link is created by script only when the management API answers 200 (flag on)"
-    assert 'href="/profile/edit"' in html and "RithavoApp.requireSession" in html  # existing behaviour preserved
+def test_the_two_signed_in_profile_screens_load_their_scripts_and_require_a_session():
+    for page, script in (("profile/index.html", "my-profile.js"), ("profile/manage/index.html", "editor.js")):
+        html = (ROOT / page).read_text(encoding="utf-8")
+        assert "private-class.js" in html and f'src="/assets/profile/{script}?v=' in html, page
+        assert "RithavoApp.requireSession" in html and '<meta name="robots" content="noindex">' in html, page
 
 
-def test_entry_script_adds_links_only_on_a_200_and_never_on_failure():
-    js = (ROOT / "assets" / "profile" / "entry.js").read_text(encoding="utf-8")
-    assert 'res.status !== 200) { shared.resolve(null); return; }' in js and ".catch(" in js and "innerHTML" not in js
-    assert "/c/manage" in js and "view=business" in js
+def test_every_part_of_the_profile_has_its_own_switch_on_the_edit_screen():
+    editor = (ROOT / "assets" / "profile" / "editor.js").read_text(encoding="utf-8")
+    mine = (ROOT / "assets" / "profile" / "my-profile.js").read_text(encoding="utf-8")
+    for part in ("location", "years", "current_role", "experience", "education", "skills", "industries", "capabilities",
+                 "career_direction", "professional_intent"):
+        assert f'{{ key: "{part}", show: true' in editor, part
+        assert f'["{part}", ' in mine, part
 
 
-def test_private_profile_restyle_is_scoped_and_markup_data_is_escaped():
+def test_private_profile_restyle_is_scoped():
     css = (ROOT / "assets" / "profile" / "private.css").read_text(encoding="utf-8")
     selectors = [line.split("{")[0].strip() for line in css.splitlines() if "{" in line and not line.startswith((" ", "/*", "@"))]
     assert selectors and all(sel.startswith((".pf-private-root", ":root.pf-private-root")) for sel in selectors), selectors
-    html = (ROOT / "profile" / "index.html").read_text(encoding="utf-8")
-    assert "${r.degree}" not in html and "${r.company}" not in html and "esc(r.degree)" in html

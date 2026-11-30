@@ -54,9 +54,9 @@ def _mock_sibling(monkeypatch, handler):
 # 1 & 2 — the static customer-facing page's link
 # =====================================================================
 
-def test_static_profile_page_links_to_rithavo_com_profile_edit():
-    html = (REPO_ROOT / "profile" / "index.html").read_text(encoding="utf-8")
-    assert 'href="/profile/edit"' in html
+def test_my_profile_links_to_rithavo_com_profile_edit():
+    js = (REPO_ROOT / "assets" / "profile" / "my-profile.js").read_text(encoding="utf-8")
+    assert 'href: "/profile/edit"' in js
 
 
 def test_static_profile_page_no_longer_links_to_app_rithavo_com():
@@ -64,15 +64,25 @@ def test_static_profile_page_no_longer_links_to_app_rithavo_com():
     assert "app.rithavo.com" not in html
 
 
-def test_static_profile_page_navigation_otherwise_unchanged():
-    """Only the one Edit-your-profile href should differ from before --
-    everything else on the page (Education/Experience sections, their
-    forms, the topbar mount) must be untouched."""
+def test_my_profile_is_one_screen_with_no_forms_of_its_own():
     html = (REPO_ROOT / "profile" / "index.html").read_text(encoding="utf-8")
-    assert 'id="education-list"' in html
-    assert 'id="experience-list"' in html
-    assert 'RithavoApp.requireSession' in html
-    assert html.count("<h2") == 2  # Education, Experience -- no new sections added
+    assert 'id="my-profile"' in html and "RithavoApp.requireSession" in html
+    assert "<form" not in html and "<h2" not in html
+
+
+def test_edit_your_profile_opens_the_one_edit_screen_when_management_is_on(app_and_client, monkeypatch):
+    app, client = app_and_client
+    login_via_magic_link(client, app, "editor@example.com")
+    monkeypatch.setattr(config, "PROFILE_MANAGEMENT_ENABLED", True)
+    monkeypatch.setattr(config, "PROFILE_SERVICE_SECRET", "proxy-test-profile-secret-" + "p" * 20)
+    resp = client.get("/profile/edit", follow_redirects=False)
+    assert resp.status_code == 302 and resp.headers["location"] == "/profile/manage/"
+    # the older page stays reachable, and its own forms come back to it
+    _mock_sibling(monkeypatch, lambda r: httpx.Response(302, headers={"location": "/profile"}) if r.method == "POST"
+                  else httpx.Response(200, headers={"content-type": "text/html"}, text="<p>older page</p>"))
+    assert "older page" in client.get("/profile/edit?classic=1").text
+    posted = client.post("/profile/edit/skills/add", data={"skill": "x"}, follow_redirects=False)
+    assert posted.headers["location"] == "/profile/edit?classic=1"
 
 
 # =====================================================================

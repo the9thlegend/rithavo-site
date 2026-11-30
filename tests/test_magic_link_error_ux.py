@@ -104,7 +104,7 @@ def test_successful_verification_is_completely_unaffected(app_and_client, db):
     token = re.search(r"token=(\S+)", body).group(1)
     resp = client.get(f"/auth/verify?token={token}", follow_redirects=False)
     assert resp.status_code == 302
-    assert resp.headers["location"].endswith("/home/")
+    assert resp.headers["location"].endswith("/profile/")
 
 
 def test_sign_in_page_renders_the_correct_banner_copy_for_each_error_code():

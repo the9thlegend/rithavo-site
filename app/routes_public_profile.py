@@ -35,6 +35,7 @@ router = APIRouter()
 SLUG_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_BODY_BYTES = 10_000
+MAX_CONTENT_BYTES = 60_000  # a position's description or a long list is larger than the switches
 
 LOGO_STYLE_ATTR_HASH = "/3kWSXHts8LrwfemLzY9W0tOv5I4eLIhrf0pT8cU0WI="  # base64 SHA-256 of: position:absolute
 
@@ -173,14 +174,14 @@ def _valid_slug(slug: str) -> bool:
     return isinstance(slug, str) and bool(SLUG_RE.match(slug))
 
 
-async def _read_object(request: Request, required: bool):
+async def _read_object(request: Request, required: bool, limit: int = MAX_BODY_BYTES):
     """Reads a small JSON object by hand, AFTER the feature gate, so a disabled feature never answers a validation error
     (which would reveal that it exists). Returns (dict, None) or (None, error response)."""
     declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > MAX_BODY_BYTES:
+    if declared and declared.isdigit() and int(declared) > limit:
         return None, _json({"detail": "Request not allowed."}, 422)
     raw = await request.body()
-    if len(raw) > MAX_BODY_BYTES:
+    if len(raw) > limit:
         return None, _json({"detail": "Request not allowed."}, 422)
     if not raw.strip():
         return ({}, None) if not required else (None, _json({"detail": "Request not allowed."}, 422))
@@ -196,13 +197,16 @@ async def _read_object(request: Request, required: bool):
 # ---- page ---------------------------------------------------------------------------------------------------------------
 
 @router.get("/c/manage")
-def manage_profile_page(request: Request):
-    """The owner panel. 'manage' is shorter than the 8-character minimum of a slug, so it can never shadow a profile.
+def manage_profile_page(request: Request, view: str = ""):
+    """The owner's business panel. The personal profile has one Edit screen (/profile/manage/), so the old personal address
+    forwards there. 'manage' is shorter than the 8-character minimum of a slug, so it can never shadow a profile.
     Declared before /c/{slug} so the literal route wins."""
     if not _enabled(config.PROFILE_MANAGEMENT_ENABLED):
         return _not_found()
+    if view != "business":
+        return RedirectResponse("/profile/manage/", status_code=302, headers=NO_STORE)
     if not request.session.get("user_id"):
-        return RedirectResponse("/sign-in/?next=/c/manage", status_code=302, headers=NO_STORE)
+        return RedirectResponse("/sign-in/?next=/c/manage?view=business", status_code=302, headers=NO_STORE)
     return HTMLResponse(MANAGE_HTML, headers=PAGE_HEADERS)
 
 
@@ -332,6 +336,30 @@ async def update_my_public_profile(request: Request):
         return early
     payload, bad = await _read_object(request, required=True)
     return bad or _manage(viewer, "POST", "/internal/api/me/card", payload)
+
+
+@router.get("/my-profile-content")
+def read_my_profile_content(request: Request):
+    viewer, early = _management_gate(request)
+    return early or _manage(viewer, "GET", "/internal/api/me/content")
+
+
+@router.post("/my-profile-content")
+async def update_my_profile_content(request: Request):
+    viewer, early = _management_gate(request)
+    if early:
+        return early
+    payload, bad = await _read_object(request, required=True, limit=MAX_CONTENT_BYTES)
+    return bad or _manage(viewer, "POST", "/internal/api/me/content", payload)
+
+
+@router.post("/my-experience")
+async def change_my_experience(request: Request):
+    viewer, early = _management_gate(request)
+    if early:
+        return early
+    payload, bad = await _read_object(request, required=True, limit=MAX_CONTENT_BYTES)
+    return bad or _manage(viewer, "POST", "/internal/api/me/experience", payload)
 
 
 @router.get("/my-photos")

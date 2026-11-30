@@ -84,7 +84,7 @@ async function main() {
   const manifest = await send("Page.getAppManifest");
   check("manifest parses with no errors", (manifest.errors || []).length === 0, JSON.stringify(manifest.errors || []));
   const m = JSON.parse(manifest.data || "{}");
-  check("manifest scope is the site root and start_url is /home/", m.scope === "/" && m.start_url.startsWith("/home/"), `${m.scope} ${m.start_url}`);
+  check("manifest scope is the site root and start_url is /profile/", m.scope === "/" && m.start_url.startsWith("/profile/"), `${m.scope} ${m.start_url}`);
   const inst = await send("Page.getInstallabilityErrors");
   check("browser reports the app installable (no installability errors)", (inst.installabilityErrors || []).length === 0, JSON.stringify(inst.installabilityErrors || []));
 

@@ -195,7 +195,7 @@
         meta.length ? el("div", { class: "pf-meta" }, meta) : null,
         rel.is_self ? el("div", { class: "pf-owner-note" }, [
           el("span", { text: d.visible_to_members ? "This is how signed-in members see your profile." : "Only you can see this profile right now." }),
-          el("a", { class: "pf-btn pf-btn--ghost pf-btn--sm", href: "/c/manage", text: "Edit public profile" })]) : null,
+          el("a", { class: "pf-btn pf-btn--ghost pf-btn--sm", href: "/profile/manage/", text: "Edit profile" })]) : null,
         cardShareControl(rel), sharePanel()
       ]),
       el("div", { class: "pf-hero__portrait" }, [stage])
